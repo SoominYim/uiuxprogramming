@@ -470,6 +470,9 @@ if (plantForm) {
       await persistPlantPlan(newPlant);
       // 13주차: 저장 성공 시 임시 보관 데이터 완전 삭제
       clearDraft();
+      // 14주차: '알림 취소됨' 등 다른 필터 상태에서도 방금 저장한 식물이 바로 보이도록 '관리 중' 목록으로 전환
+      setActiveFilter("active");
+      renderPlantList();
       setSubmitState(false, "알림 신청이 성공적으로 완료되었습니다.");
       showPlantStep(4);
     } catch {
@@ -700,6 +703,8 @@ const plantDialog = document.querySelector("#plant-dialog");
 const dialogTitle = document.querySelector("#dialog-title");
 const dialogContent = document.querySelector("#dialog-content");
 const dialogCloseBtn = plantDialog ? plantDialog.querySelector(".dialog-close") : null;
+const dialogConfirmBtn = document.querySelector("#dialog-confirm");
+const sidebarCta = document.querySelector(".sidebar-cta");
 let lastFocusedElement = null;
 
 // 식물 종류별 권장 주기 (일수)
@@ -747,6 +752,10 @@ function updateCurrentNav() {
   const currentLink = document.querySelector('.main-nav a[aria-current="location"]');
   const pageName = currentLink ? currentLink.textContent.trim() : "홈";
   document.title = `${pageName} | ${serviceName}`;
+
+  if (currentHash === "#plantFlow" && plantFlow && plantFlow.hidden) {
+    plantFlow.hidden = false;
+  }
 }
 
 window.addEventListener("hashchange", updateCurrentNav);
@@ -772,6 +781,23 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// 14주차: 알림 신청 섹션 열기 헬퍼 (작성 중이던 1~3단계 유지)
+function openPlantFlow() {
+  if (!plantFlow) return;
+  plantFlow.hidden = false;
+  const stepToShow = currentPlantStep >= 1 && currentPlantStep <= 3 ? currentPlantStep : 1;
+  showPlantStep(stepToShow);
+  if (stepToShow === 1 && plantName) {
+    plantName.focus();
+  }
+}
+
+if (sidebarCta) {
+  sidebarCta.addEventListener("click", () => {
+    openPlantFlow();
+  });
+}
+
 // 목적지 선택 시 모바일 메뉴 자동 닫기 및 알림 신청 섹션 열기
 navLinks.forEach((link) => {
   link.addEventListener("click", () => {
@@ -782,9 +808,8 @@ navLinks.forEach((link) => {
     }
 
     const targetHash = link.getAttribute("href");
-    if (targetHash === "#plantFlow" && plantFlow) {
-      plantFlow.hidden = false;
-      showPlantStep(1);
+    if (targetHash === "#plantFlow") {
+      openPlantFlow();
     }
   });
 });
@@ -984,9 +1009,12 @@ function closePlantModal() {
   lastFocusedElement = null;
 }
 
-// 모달 닫기 버튼 이벤트
+// 모달 닫기 및 확인 완료 버튼 이벤트
 if (dialogCloseBtn) {
   dialogCloseBtn.addEventListener("click", closePlantModal);
+}
+if (dialogConfirmBtn) {
+  dialogConfirmBtn.addEventListener("click", closePlantModal);
 }
 
 // 모달 외부(백드롭) 클릭 시 닫기
@@ -1024,7 +1052,12 @@ function renderPlantList() {
   const isFiltered = currentFilter !== "all";
 
   // 상태 뱃지 및 접근성 안내 갱신
-  const statusLabel = currentFilter === "cancelled" ? "알림 취소됨" : "관리 중";
+  const statusLabel =
+    currentFilter === "cancelled"
+      ? "알림 취소됨"
+      : currentFilter === "active"
+        ? "관리 중"
+        : "전체 등록";
   plantCountBadge.textContent = `${count}개 ${statusLabel}`;
   plantCountBadge.setAttribute("aria-label", `현재 표시 중인 식물 ${count}개`);
 
@@ -1066,17 +1099,20 @@ function renderPlantList() {
   });
 }
 
+// 14주차: 목록 필터 상태 동기화 헬퍼
+function setActiveFilter(filterValue) {
+  currentFilter = filterValue;
+  filterButtons.forEach((item) => {
+    const selected = item.dataset.filter === filterValue;
+    item.classList.toggle("is-active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+}
+
 // 6. 필터 버튼 클릭 이벤트 연결
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    currentFilter = button.dataset.filter;
-
-    filterButtons.forEach((item) => {
-      const selected = item === button;
-      item.classList.toggle("is-active", selected);
-      item.setAttribute("aria-pressed", String(selected));
-    });
-
+    setActiveFilter(button.dataset.filter);
     renderPlantList();
 
     // 필터 조작 시 음성 안내
@@ -1090,10 +1126,15 @@ filterButtons.forEach((button) => {
   });
 });
 
-// 4단계 완료 화면에서 '내 알림 목록 보기' 클릭 시 스크롤 이동
+// 4단계 완료 화면에서 '내 알림 목록 보기' 클릭 시 스크롤 이동 및 목록 제목 초점
 if (viewListButton && plantListSection) {
   viewListButton.addEventListener("click", () => {
     plantListSection.scrollIntoView({ behavior: "smooth" });
+    const listHeading = plantListSection.querySelector("h2");
+    if (listHeading) {
+      listHeading.tabIndex = -1;
+      listHeading.focus({ preventScroll: true });
+    }
   });
 }
 

@@ -1670,34 +1670,41 @@ body.dark .skip-link {
   flex: 1;
 }
 
-.button-primary {
+.button-primary,
+.button--primary {
   background-color: var(--blue);
   color: #ffffff;
   border-color: var(--blue);
 }
 
-.button-primary:hover {
+.button-primary:hover,
+.button--primary:hover {
   background-color: var(--blue-hover);
 }
 
-.button-secondary {
+.button-secondary,
+.button--ghost {
   background-color: #ffffff;
-  color: var(--blue);
+  color: var(--blue-hover);
   border-color: var(--blue);
 }
 
-.button-secondary:hover {
+.button-secondary:hover,
+.button--ghost:hover {
   background-color: var(--lavender);
 }
 
-.button-text {
-  background-color: transparent;
-  color: #c53030;
-  border-color: #feb2b2;
+.button-text,
+.button--danger {
+  background-color: #ffffff;
+  color: #b91c1c;
+  border-color: #fca5a5;
 }
 
-.button-text:hover {
-  background-color: #fff5f5;
+.button-text:hover,
+.button--danger:hover {
+  background-color: #fef2f2;
+  border-color: #ef4444;
 }
 
 .button-restore {
@@ -1928,5 +1935,103 @@ body.dark .skip-link {
     grid-template-columns: 1fr;
     gap: 8px;
     padding-top: 10px;
+  }
+}
+
+/* 14주차: 다크 모드 모달/버튼 대비 보강 및 390px 좁은 화면 가독성 개선 */
+body.dark .button--ghost {
+  background-color: #252630;
+  color: #b7e4c7;
+  border-color: #74c69d;
+}
+
+body.dark .button--ghost:hover {
+  background-color: #1e3a2b;
+}
+
+body.dark .button--danger {
+  background-color: #2d2e38;
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+body.dark .button--danger:hover {
+  background-color: #3b2a2d;
+}
+
+body.dark .plant-dialog {
+  background-color: #2d2e38;
+  color: #f4f4f8;
+  border: 1px solid #50515f;
+}
+
+body.dark .dialog-header {
+  border-bottom-color: #50515f;
+}
+
+body.dark .dialog-title {
+  color: #74c69d;
+}
+
+body.dark .dialog-content {
+  color: #f4f4f8;
+}
+
+body.dark .dialog-content dt {
+  color: #b4b6c4;
+}
+
+body.dark .dialog-close {
+  color: #d8d8e2;
+}
+
+body.dark .dialog-close:hover {
+  background-color: #1e3a2b;
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .site-header,
+  main,
+  .site-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .content-section {
+    padding: 18px;
+  }
+
+  .plan-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .filter-button {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  .plant-actions {
+    flex-direction: column;
+  }
+
+  .plant-actions .button {
+    width: 100%;
+    flex: none;
+  }
+
+  .dialog-inner {
+    padding: 20px;
+  }
+
+  .dialog-content dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .dialog-content dt {
+    margin-top: 8px;
   }
 }
